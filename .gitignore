@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.spec.bak
+dist/
+build/
+*.tmp
+datos/
+reportes/
+evidencias/capturas/
+export_historial_*.csv

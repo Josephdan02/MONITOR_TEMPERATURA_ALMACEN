@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitor Inteligente de Temperatura - Almacen</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Monitor Inteligente de Temperatura</h1>
+    <p class="subtitulo">Sistema de control de almacen &middot; SENATI &middot;
+       clasificador TensorFlow Lite</p>
+  </div>
+  <div class="estado-global" id="estadoGlobal">Cargando...</div>
+</header>
+
+<section class="resumen" id="resumen">
+  <div class="tarjeta-mini"><span class="valor" id="totalLecturas">-</span><span class="etiqueta">Total lecturas</span></div>
+  <div class="tarjeta-mini alerta-mini"><span class="valor" id="totalAlertas">-</span><span class="etiqueta">Alertas</span></div>
+  <div class="tarjeta-mini desc-mini"><span class="valor" id="totalDiscrepancias">-</span><span class="etiqueta">Discrepancias</span></div>
+  <div class="tarjeta-mini"><span class="valor" id="ultimaActualizacion">-</span><span class="etiqueta">Ultima actualizacion</span></div>
+</section>
+
+<section class="zonas" id="zonas">
+  <!-- Las tarjetas de zona se generan desde dashboard.js -->
+</section>
+
+<section class="panel-grafico">
+  <div class="panel-titulo">
+    <h2>Historial de temperaturas</h2>
+    <div class="leyenda">
+      <span class="leyenda-item"><i class="punto" style="background:#00c8ff"></i>Recepcion</span>
+      <span class="leyenda-item"><i class="punto" style="background:#ffc800"></i>Almacenamiento</span>
+      <span class="leyenda-item"><i class="punto" style="background:#c864ff"></i>Despacho</span>
+      <span class="leyenda-item umbral">Umbral 25.0 C</span>
+    </div>
+  </div>
+  <canvas id="grafico" height="260"></canvas>
+</section>
+
+<section class="panel-historial">
+  <div class="panel-titulo">
+    <h2>Historial de registros</h2>
+    <div class="controles">
+      <select id="filtroZona">
+        <option value="">Todas las zonas</option>
+        <option value="recepcion">Recepcion</option>
+        <option value="almacenamiento">Almacenamiento</option>
+        <option value="despacho">Despacho</option>
+      </select>
+      <select id="filtroEstado">
+        <option value="">Todos los estados</option>
+        <option value="NORMAL">Solo NORMAL</option>
+        <option value="ALERTA">Solo ALERTA</option>
+      </select>
+      <label class="check"><input type="checkbox" id="filtroAlertas"> Solo alertas</label>
+      <label class="check"><input type="checkbox" id="filtroDiscrepancias"> Solo discrepancias</label>
+      <button id="btnExportar" class="btn">Exportar CSV</button>
+    </div>
+  </div>
+  <div class="tabla-wrap">
+    <table id="tablaHistorial">
+      <thead>
+        <tr>
+          <th>ID</th><th>Zona</th><th>Temp (C)</th><th>Fecha</th>
+          <th>Hora</th><th>P(alerta)</th><th>Regla</th><th>Modelo</th>
+          <th>Coincide</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel-tinyml">
+  <h2>TinyML: tamano del modelo y recursos</h2>
+  <p>
+    <strong>Tamano del modelo:</strong> un modelo pequeno ocupa menos
+    almacenamiento y facilita su distribucion en dispositivos con
+    recursos limitados. <strong>Memoria RAM:</strong> durante la
+    inferencia el modelo necesita memoria para cargar tensores,
+    procesar entradas y almacenar resultados intermedios.
+    <strong>Velocidad:</strong> los modelos compactos pueden reducir
+    los recursos necesarios y facilitar la ejecucion en dispositivos
+    con menor capacidad de procesamiento. <strong>Consumo
+    energetico:</strong> en dispositivos embebidos, una menor carga
+    computacional puede contribuir a reducir el consumo energetico.
+  </p>
+  <p>
+    <strong>Importancia para TinyML:</strong> TinyML busca ejecutar
+    modelos de aprendizaje automatico directamente en dispositivos
+    con recursos limitados, como microcontroladores y sistemas
+    embebidos. Este prototipo se ejecuta en una PC y simula los
+    sensores; demuestra principios aplicables a TinyML, pero no
+    constituye una implementacion fisica sobre hardware embebido.
+  </p>
+  <div class="tinyml-datos" id="tinymlDatos">Cargando datos del modelo...</div>
+</section>
+
+<footer>
+  Monitor de temperatura &middot; datos reales generados por el sistema
+  Python &middot; actualizacion automatica cada 2 s
+</footer>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
