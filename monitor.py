@@ -305,16 +305,18 @@ def dibujar_controles(img, seleccion, modo_demo):
 
 
 def dibujar_pruebas(img, pruebas):
-    """Muestra la tabla de las cinco pruebas en un recuadro inferior."""
-    if not pruebas or isinstance(pruebas, dict):
+    """Muestra las cinco pruebas en el panel inferior izquierdo."""
+    if not isinstance(pruebas, list) or not pruebas:
         return
-    x0, y0 = 24, ALTO - 210
-    _rect(img, (x0, y0), (ANCHO - 24, ALTO - 20), COLORES["panel"], 1)
+    x0, y0, w, h = 24, 486, 560, 180
+    _rect(img, (x0, y0), (x0 + w, y0 + h), COLORES["panel"], 1)
+    cv2.rectangle(img, (x0, y0), (x0 + w, y0 + h), COLORES["borde"], 1,
+                  cv2.LINE_AA)
     _texto(img, "CINCO PRUEBAS DEL MODELO TFLITE", (x0 + 14, y0 + 24),
-           0.6, COLORES["azul"], 1)
+           0.55, COLORES["azul"], 1)
     _texto(img, "T(C)  Esperada   P(alerta)  Predicha  Resultado",
-           (x0 + 14, y0 + 46), 0.5, COLORES["gris"], 1)
-    y = y0 + 70
+           (x0 + 14, y0 + 46), 0.45, COLORES["gris"], 1)
+    y = y0 + 68
     for p in pruebas:
         ok = p["coincide"]
         color = COLORES["verde"] if ok else COLORES["amarillo"]
@@ -322,8 +324,8 @@ def dibujar_pruebas(img, pruebas):
                f"{p['numero']}.  {p['temperatura']:>5.1f}   "
                f"{p['esperada']:<9}  {p['probabilidad']:>8.4f}   "
                f"{p['predicha']:<9}  {'OK' if ok else 'DIFERENCIA'}",
-               (x0 + 14, y), 0.55, color, 1)
-        y += 26
+               (x0 + 14, y), 0.43, color, 1)
+        y += 22
 
 
 def dibujar_panel(img, estado_motor, gestor, seleccion, modo_demo):
@@ -347,30 +349,36 @@ def dibujar_panel(img, estado_motor, gestor, seleccion, modo_demo):
     # Seccion de controles visibles
     dibujar_controles(img, seleccion, modo_demo)
 
-    # Panel de alertas recientes
-    ax, ay, aw, ah = 24, 486, 560, 180
-    _rect(img, (ax, ay), (ax + aw, ay + ah), COLORES["panel"], 1)
-    _texto(img, "ALERTAS RECIENTES", (ax + 14, ay + 26), 0.65,
-           COLORES["rojo"], 2)
-    try:
-        from configuracion import ESTADO_JSON
-        import json
-        if ESTADO_JSON.exists():
-            datos_json = json.loads(ESTADO_JSON.read_text(encoding="utf-8"))
-            alertas = datos_json.get("ultimas_alertas", [])
-            if not alertas:
-                _texto(img, "Sin alertas registradas.",
-                       (ax + 14, ay + 60), 0.55, COLORES["gris"], 1)
-            y = ay + 55
-            for a in alertas[:5]:
-                _texto(img,
-                       f"{a.get('hora','-')}  {a.get('zona','-').upper():<15} "
-                       f"{a.get('temperatura',0):>5.1f} C  "
-                       f"P={a.get('probabilidad',0):.3f}",
-                       (ax + 14, y), 0.52, COLORES["texto"], 1)
-                y += 26
-    except Exception:
-        pass
+    pruebas = estado_motor.get("pruebas")
+    if isinstance(pruebas, list) and pruebas:
+        dibujar_pruebas(img, pruebas)
+    else:
+        # Panel de alertas recientes
+        ax, ay, aw, ah = 24, 486, 560, 180
+        _rect(img, (ax, ay), (ax + aw, ay + ah), COLORES["panel"], 1)
+        _texto(img, "ALERTAS RECIENTES", (ax + 14, ay + 26), 0.65,
+               COLORES["rojo"], 2)
+        try:
+            from configuracion import ESTADO_JSON
+            import json
+            if ESTADO_JSON.exists():
+                datos_json = json.loads(ESTADO_JSON.read_text(
+                    encoding="utf-8"))
+                alertas = datos_json.get("ultimas_alertas", [])
+                if not alertas:
+                    _texto(img, "Sin alertas registradas.",
+                           (ax + 14, ay + 60), 0.55, COLORES["gris"], 1)
+                y = ay + 55
+                for a in alertas[:5]:
+                    _texto(img,
+                           f"{a.get('hora','-')}  "
+                           f"{a.get('zona','-').upper():<15} "
+                           f"{a.get('temperatura',0):>5.1f} C  "
+                           f"P={a.get('probabilidad',0):.3f}",
+                           (ax + 14, y), 0.52, COLORES["texto"], 1)
+                    y += 26
+        except Exception:
+            pass
 
     # Panel de estado / modelo (derecha)
     bx, by, bw, bh = ANCHO - 584, 486, 560, 180
@@ -393,9 +401,6 @@ def dibujar_panel(img, estado_motor, gestor, seleccion, modo_demo):
                       seleccion.upper())
     _texto(img, "ZONA SELECCIONADA: " + nombre_sel,
            (bx + 14, by + 160), 0.55, COLORES["texto"], 1)
-
-    # Pruebas (si se ejecutaron)
-    dibujar_pruebas(img, estado_motor.get("pruebas"))
 
     # Ayuda de controles
     _rect(img, (0, ALTO - 20), (ANCHO, ALTO), (12, 14, 18), 0)
